@@ -78,11 +78,18 @@ public class Hk2BridgeImpl implements DynamicConfigurationListener {
         try {
             if (remote == null) return;
             
+            // Intentionally not using removeAll: when the set is not larger than the
+            // argument, AbstractSet.removeAll calls List.contains for each element,
+            // which is O(n*m). Removing explicitly is always O(n+m).
             HashSet<ActiveDescriptor<?>> toRemove = new HashSet<ActiveDescriptor<?>>(mirroredDescriptors);
-            toRemove.removeAll(newDescriptors);
-            
+            for (ActiveDescriptor<?> newDescriptor : newDescriptors) {
+                toRemove.remove(newDescriptor);
+            }
+
             HashSet<ActiveDescriptor<?>> toAdd = new HashSet<ActiveDescriptor<?>>(newDescriptors);
-            toAdd.removeAll(mirroredDescriptors);
+            for (ActiveDescriptor<?> mirroredDescriptor : mirroredDescriptors) {
+                toAdd.remove(mirroredDescriptor);
+            }
             
             DynamicConfigurationService remoteDCS = remote.getService(DynamicConfigurationService.class);
             DynamicConfiguration config = remoteDCS.createDynamicConfiguration();
